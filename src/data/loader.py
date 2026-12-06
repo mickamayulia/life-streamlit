@@ -12,6 +12,7 @@ from src.utils.geo_mapping import COUNTRY_TO_ISO3
 
 # File Paths
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
+PREPARED_DATA_PATH = BASE_DIR / "excel" / "final_dashboard_prepared.csv"
 RAW_DATA_PATH = BASE_DIR / "excel" / "Life Expectancy Data.csv"
 CLEANED_DATA_PATH = BASE_DIR / "excel" / "life_expectancy_cleaned_dataset.xlsx"
 IMPUTED_DATA_PATH = BASE_DIR / "excel" / "life_expectancy_imputed_dataset.xlsx"
@@ -67,7 +68,9 @@ INDICATOR_METADATA = {
     'Total_expenditure': {'label': 'Govt Health Expenditure % Total', 'unit': '% of total govt budget', 'category': 'Economic'},
     'Population': {'label': 'Total Population', 'unit': 'Persons', 'category': 'Demographic'},
     'Income_composition_of_resources': {'label': 'Income Composition of Resources (HDI)', 'unit': 'Index 0 to 1', 'category': 'Socioeconomic'},
-    'Schooling': {'label': 'Years of Schooling', 'unit': 'Years', 'category': 'Education'}
+    'Schooling': {'label': 'Years of Schooling', 'unit': 'Years', 'category': 'Education'},
+    'health_spend_per_capita_usd': {'label': 'Health Spend per Capita', 'unit': 'USD', 'category': 'Economic'},
+    'sanitation_pct': {'label': 'Basic Sanitation Access', 'unit': '%', 'category': 'Health'}
 }
 
 
@@ -101,11 +104,25 @@ def impute_raw_data(df_raw: pd.DataFrame) -> pd.DataFrame:
 @st.cache_data(show_spinner=False)
 def load_cleaned_data() -> pd.DataFrame:
     """
-    Loads the full imputed dataset (2,938 rows, 193 countries, 0 missing values),
-    validates structure, and enriches with ISO-3 country codes.
-    Falls back to dynamic imputation from raw CSV if Excel file is missing.
+    Loads the prepared dataset (final_dashboard_prepared.csv: 5,018 rows, 2000-2025),
+    applies Two-Step Median Imputation, normalizes column names, and enriches with ISO-3 codes.
+    Falls back to imputed/raw datasets if prepared CSV is missing.
     """
-    if IMPUTED_DATA_PATH.exists():
+    if PREPARED_DATA_PATH.exists():
+        df = pd.read_csv(PREPARED_DATA_PATH)
+        col_map = {
+            'Life expectancy': 'Life_expectancy',
+            'Adult Mortality': 'Adult_Mortality',
+            'Income composition of resources': 'Income_composition_of_resources',
+            'gdp_per_capita_usd': 'GDP',
+            'infant_mortality_per_1000': 'infant_deaths',
+            'dtp3_coverage_pct': 'Diphtheria',
+        }
+        df = df.rename(columns=col_map)
+        if 'Status' not in df.columns:
+            df['Status'] = 'Global'
+        df = impute_raw_data(df)
+    elif IMPUTED_DATA_PATH.exists():
         df = pd.read_excel(IMPUTED_DATA_PATH)
     elif RAW_DATA_PATH.exists():
         df_raw = load_raw_data()
@@ -123,6 +140,23 @@ def load_cleaned_data() -> pd.DataFrame:
     # Enrich with ISO-3
     df['iso_alpha'] = df['Country'].map(COUNTRY_TO_ISO3)
 
+    return df
+
+
+@st.cache_data(show_spinner=False)
+def load_prepared_for_ml() -> pd.DataFrame:
+    """
+    Loads final_dashboard_prepared.csv with its original 12 columns and
+    Two-Step Median Imputation for RandomForestRegressor What-If simulation.
+    """
+    df = pd.read_csv(PREPARED_DATA_PATH)
+    df['Country'] = df['Country'].astype(str).str.strip()
+    df['Year'] = df['Year'].astype(int)
+    num_cols = [c for c in df.columns if c not in ['Country', 'Year']]
+    for col in num_cols:
+        df[col] = pd.to_numeric(df[col], errors='coerce')
+        df[col] = df.groupby('Country')[col].transform(lambda s: s.fillna(s.median()))
+        df[col] = df[col].fillna(df[col].median())
     return df
 
 

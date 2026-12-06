@@ -40,7 +40,7 @@ with ctrl_col1:
     )
 
 with ctrl_col2:
-    indicator_options = list(INDICATOR_METADATA.keys())
+    indicator_options = [c for c in list(INDICATOR_METADATA.keys()) if c in df.columns]
     indicator_labels = {k: f"{v['label']} ({v['unit']})" for k, v in INDICATOR_METADATA.items()}
     selected_indicator = st.selectbox(
         "Pilih Indikator yang Dianalisis:",
@@ -126,8 +126,10 @@ st.markdown("<div style='height: 20px;'></div>", unsafe_allow_html=True)
 st.markdown(f"### 📋 Profil Multidimensi Negara Terpilih (Tahun {filters['year']})")
 
 profile_cols = [
-    'Country', 'Status', 'Life_expectancy', 'Adult_Mortality',
-    'GDP', 'Schooling', 'BMI', 'HIV/AIDS', 'Income_composition_of_resources'
+    c for c in [
+        'Country', 'Status', 'Life_expectancy', 'Adult_Mortality',
+        'GDP', 'Schooling', 'sanitation_pct', 'HIV/AIDS', 'Income_composition_of_resources'
+    ] if c in df.columns
 ]
 snapshot_df = df[(df['Year'] == filters['year']) & (df['Country'].isin(selected_countries))][profile_cols].copy()
 

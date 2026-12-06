@@ -38,7 +38,7 @@ st.markdown("### ⚙️ Pengaturan Peta Geospasial")
 c_col1, c_col2, c_col3 = st.columns([2, 1, 1])
 
 with c_col1:
-    indicator_options = list(INDICATOR_METADATA.keys())
+    indicator_options = [c for c in list(INDICATOR_METADATA.keys()) if c in df.columns]
     indicator_labels = {k: f"{v['label']} ({v['unit']})" for k, v in INDICATOR_METADATA.items()}
     selected_indicator = st.selectbox(
         "Pilih Indikator yang Dipetakan:",
@@ -104,8 +104,7 @@ if not map_data.empty and selected_indicator in map_data.columns:
             "Status": True,
             "Year": True,
             selected_indicator: ":.2f",
-            "Anomaly_Status": True,
-            "Population": ":,.0f" if "Population" in map_data.columns else False
+            "Anomaly_Status": True
         },
         color_continuous_scale=color_scale_options[selected_color_scale],
         projection=map_projection_options[selected_projection],

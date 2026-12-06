@@ -35,14 +35,14 @@ with c1:
     render_metric_card(
         label="Dataset Mentah (Raw Kaggle)",
         value=f"{summary['raw_rows']:,} Baris",
-        sub=f"{summary['raw_countries']} Negara | 22 Kolom",
+        sub=f"{summary['raw_countries']} Negara | 22 Kolom (Raw)",
         accent="amber"
     )
 with c2:
     render_metric_card(
         label="Dataset Digunakan (Cleaned)",
         value=f"{summary['clean_rows']:,} Baris",
-        sub=f"{summary['clean_countries']} Negara | 22 Kolom",
+        sub=f"{summary['clean_countries']} Negara | 12 Kolom (Prepared)",
         accent="emerald"
     )
 with c3:
@@ -73,9 +73,7 @@ with tab_comp:
     st.markdown("#### Metodologi Imputasi Missing Values & Struktur Data")
     st.markdown(
         """
-        Pada dataset mentah WHO dari Kaggle (`Life Expectancy Data.csv`), terdapat **2.938 observasi** pada **193 negara** dengan **2.563 total missing values** yang tersebar di berbagai indikator numerik.
-        
-        Untuk mempertahankan seluruh baris dan representasi negara tanpa membuang informasi (berbeda dari pemotongan baris/*listwise deletion* terdahulu), sistem menerapkan **Two-Step Median Imputation**:
+        Dataset gabungan (`final_dashboard_prepared.csv`) mencakup **5.018 observasi** pada rentang **2000–2025** (12 atribut). Penanganan nilai kosong pada indikator pendukung dilakukan menggunakan **Two-Step Median Imputation**:
         1. **Nilai kosong diisi dengan median variabel tersebut pada negara yang sama.**
         2. **Nilai yang masih kosong diisi dengan median seluruh data.**
         
@@ -84,26 +82,12 @@ with tab_comp:
         """
     )
 
-    try:
-        df_raw = load_raw_data()
-        raw_nulls = df_raw.isnull().sum()
-        clean_nulls = df_clean.isnull().sum()
-
-        null_df = pd.DataFrame({
-            'Nama Kolom': raw_nulls.index,
-            'Missing Value (Raw Kaggle)': raw_nulls.values,
-            'Persentase Null Raw (%)': (raw_nulls.values / len(df_raw) * 100).round(2),
-            'Missing Value (Cleaned)': [clean_nulls.get(col, 0) for col in raw_nulls.index]
-        })
-
-        st.dataframe(null_df, use_container_width=True, hide_index=True)
-    except Exception as e:
-        st.warning(f"Gagal memuat raw CSV untuk tabel perbandingan: {e}")
-
 with tab_dict:
     st.markdown("#### Kamus Indikator & Variabel")
     dict_records = []
     for col, meta in INDICATOR_METADATA.items():
+        if col not in df_clean.columns:
+            continue
         dict_records.append({
             'Nama Atribut (Dataset)': col,
             'Label Tampilan': meta['label'],
@@ -122,9 +106,9 @@ with tab_notes:
            Proyek ini dirancang sebagai platform *Exploratory Data Analysis* (EDA) deskriptif. Hubungan korelasi tinggi (seperti antara lama sekolah dan harapan hidup) tidak boleh diinterpretasikan sebagai bukti sebab-akibat deterministik tanpa eksperimen acak atau pemodelan kausal lanjutan.
         
         2. **Panel Data Lintas Waktu (*Historical Panel Observations*):**  
-           Dataset mencakup rentang waktu 2000–2015 untuk 193 negara dunia (183 negara tercatat konsisten setiap tahun, dan 10 negara tercatat parsial pada tahun 2013). Tahun **2014 dipilih sebagai default snapshot komparasi global terkini** yang mencakup 183 negara secara serempak.
+           Dataset mencakup rentang waktu 2000–2025 untuk negara-negara dunia (5.018 observasi, 12 atribut). Tahun **2025 dipilih sebagai default snapshot komparasi global terkini**.
         
-        3. **Skala Kematian Bayi & Balita (*Scale Inconsistencies*):**  
-           Pada dataset publik WHO/Kaggle, nilai `infant_deaths` dan `under-five_deaths` pada negara berpenduduk sangat besar (seperti India) mencatat nilai absolut dalam ribuan jiwa, bukan rasio per 1.000 kelahiran hidup. Analis disarankan mengacu pada angka relatif per kapita untuk komparasi lintas negara.
+        3. **Integrasi Multi-Sumber & Simulasi Prediktif:**  
+           Dataset `final_dashboard_prepared.csv` merupakan hasil penggabungan data Kaggle (2000–2015), WHO Health Panel (2016–2025), dan ekstraksi dokumen PDF (`Adult Mortality` & `Schooling`). Fitur simulasi *What-If* menggunakan `RandomForestRegressor` untuk memberikan estimasi berbasis pola historis, bukan proyeksi kausal mutlak.
         """
     )

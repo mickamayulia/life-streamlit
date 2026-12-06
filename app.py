@@ -24,12 +24,12 @@ apply_custom_css()
 
 # Load Data
 df = load_cleaned_data()
-filters = render_sidebar_filters(df, default_year=2014)
+filters = render_sidebar_filters(df, default_year=int(df['Year'].max()))
 
 # Hero Header
 render_hero(
     title="Life Expectancy Global Analytics Dashboard",
-    subtitle="Platform analitik interaktif untuk eksplorasi angka harapan hidup global, disparitas sosio-ekonomi, dan faktor determinan kesehatan lintas negara (2000–2015).",
+    subtitle="Platform analitik interaktif untuk eksplorasi angka harapan hidup global, disparitas sosio-ekonomi, dan faktor determinan kesehatan lintas negara (2000–2025).",
     badge="IS CAPSTONE KELOMPOK 7 — ITK 2026"
 )
 
@@ -48,7 +48,7 @@ with col1:
                 1. Overview & Trends
             </div>
             <div style="font-size: 0.84rem; color: #94a3b8; line-height: 1.45;">
-                Ringkasan KPI global, tren aggregate tahunan 2000–2015, dan visualisasi distribusi harapan hidup antar status negara.
+                Ringkasan KPI global dan tren agregat tahunan 2000–2025.
             </div>
         </div>
         """,
@@ -115,7 +115,7 @@ with col5:
                 5. Data Audit & Methodology
             </div>
             <div style="font-size: 0.84rem; color: #94a3b8; line-height: 1.45;">
-                Metodologi Two-Step Median Imputation (2.938 baris & 193 negara utuh), kamus data 22 atribut, dan batasan analisis CRISP-DM.
+                Metodologi Two-Step Median Imputation (5.018 baris, 2000–2025), kamus data 12 atribut, dan batasan analisis CRISP-DM.
             </div>
         </div>
         """,
@@ -138,23 +138,23 @@ if kpis:
         )
     with mcol2:
         render_metric_card(
-            label="Kesenjangan Disparitas",
-            value=f"{kpis['disparity_gap']} Thn",
-            sub="Selisih Developed vs Developing",
+            label="Total Negara",
+            value=f"{kpis['total_countries']}",
+            sub=f"Tahun {filters['year']}",
             accent="amber"
         )
     with mcol3:
         render_metric_card(
-            label="Negara Maju (Avg LE)",
-            value=f"{kpis['developed_avg_le']} Thn",
-            sub=f"{kpis['developed_countries']} negara tercatat",
+            label="Harapan Hidup Tertinggi",
+            value=f"{kpis['max_life_expectancy']} Thn",
+            sub=f"Tahun {filters['year']}",
             accent="emerald"
         )
     with mcol4:
         render_metric_card(
-            label="Negara Berkembang (Avg LE)",
-            value=f"{kpis['developing_avg_le']} Thn",
-            sub=f"{kpis['developing_countries']} negara tercatat",
+            label="Harapan Hidup Terendah",
+            value=f"{kpis['min_life_expectancy']} Thn",
+            sub=f"Tahun {filters['year']}",
             accent="rose"
         )
 else:

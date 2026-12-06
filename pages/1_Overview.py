@@ -23,7 +23,7 @@ filters = render_sidebar_filters(df, default_year=2014)
 
 render_hero(
     title="Overview & Global Trends",
-    subtitle="Pantau dinamika agregat angka harapan hidup global periode 2000–2015, evaluasi kesenjangan antar kelompok negara, dan telaah distribusi capaian kesehatan makro.",
+    subtitle="Pantau dinamika agregat angka harapan hidup global periode 2000–2025, evaluasi kesenjangan antar negara, dan telaah distribusi capaian kesehatan makro.",
     badge="MODUL 1 — RINGKASAN GLOBAL"
 )
 
@@ -42,9 +42,9 @@ if kpis:
         )
     with c2:
         render_metric_card(
-            label="Kesenjangan Disparitas",
-            value=f"{kpis['disparity_gap']} Thn",
-            sub="Selisih Maju vs Berkembang",
+            label="Harapan Hidup Tertinggi",
+            value=f"{kpis['max_life_expectancy']} Thn",
+            sub=f"Tahun {filters['year']}",
             accent="amber"
         )
     with c3:
@@ -55,23 +55,22 @@ if kpis:
             accent="rose"
         )
     with c4:
-        sub_text = f"{kpis['total_countries']} negara tercatat di {filters['year']} ({kpis['developed_countries']} Maju | {kpis['developing_countries']} Berkembang)" if kpis['total_countries'] < kpis['overall_countries'] else f"{kpis['developed_countries']} Maju | {kpis['developing_countries']} Berkembang"
         render_metric_card(
             label="Total Negara Terpetakan",
             value=f"{kpis['overall_countries']} Negara",
-            sub=sub_text,
+            sub=f"{kpis['total_countries']} negara tercatat di {filters['year']}",
             accent="emerald"
         )
 
 st.markdown("<div style='height: 16px;'></div>", unsafe_allow_html=True)
 
 # 2. Global Yearly Trends Chart
-st.markdown("### 📈 Trajektori Tren Global (2000–2015)")
+st.markdown("### 📈 Trajektori Tren Global (2000–2025)")
 
 t_col1, t_col2 = st.columns([3, 1])
 with t_col2:
     st.markdown("##### ⚙️ Opsi Agregasi")
-    use_weighting = st.toggle("Bobotkan Populasi (Weighted)", value=False, help="Memperhitungkan proporsi jumlah penduduk negara terhadap rata-rata.")
+    use_weighting = False
     show_min_max = st.checkbox("Tampilkan Pita Rentang Min - Max", value=True)
     show_median = st.checkbox("Tampilkan Garis Median", value=True)
 
@@ -160,11 +159,10 @@ if filters['status'] != "Semua Status":
 fig_hist = px.histogram(
     sub_df,
     x="Life_expectancy",
-    color="Status",
     nbins=25,
     marginal="box",
-    opacity=0.75,
-    color_discrete_map={"Developing": "#f59e0b", "Developed": "#10b981"},
+    opacity=0.8,
+    color_discrete_sequence=["#38bdf8"],
     labels={"Life_expectancy": "Angka Harapan Hidup (Tahun)", "count": "Jumlah Negara"},
     title=f"Distribusi Harapan Hidup (Tahun {filters['year']})"
 )
@@ -183,14 +181,12 @@ fig_hist.update_layout(
 # Boxplot Comparison
 fig_box = px.box(
     df[df['Year'] == filters['year']],
-    x="Status",
     y="Life_expectancy",
-    color="Status",
     points="all",
     hover_data=["Country"],
-    color_discrete_map={"Developing": "#f59e0b", "Developed": "#10b981"},
-    labels={"Life_expectancy": "Angka Harapan Hidup (Tahun)", "Status": "Status Pembangunan"},
-    title=f"Disparitas Sebaran: Developing vs Developed ({filters['year']})"
+    color_discrete_sequence=["#10b981"],
+    labels={"Life_expectancy": "Angka Harapan Hidup (Tahun)"},
+    title=f"Distribusi Angka Harapan Hidup Global ({filters['year']})"
 )
 fig_box.update_layout(
     template="plotly_dark",

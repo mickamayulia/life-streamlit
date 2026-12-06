@@ -10,7 +10,7 @@ import pandas as pd
 from src.data.loader import NUMERIC_INDICATORS, INDICATOR_METADATA
 
 
-def render_sidebar_filters(df: pd.DataFrame, default_year: int = 2014) -> dict:
+def render_sidebar_filters(df: pd.DataFrame, default_year: int = 2025) -> dict:
     """
     Renders standard sidebar layout:
     1. Title & Branding header
@@ -44,9 +44,8 @@ def render_sidebar_filters(df: pd.DataFrame, default_year: int = 2014) -> dict:
         value=default_year if default_year in years else years[-2]
     )
 
-    # Status filter
-    status_options = ["Semua Status"] + sorted(df['Status'].unique().tolist())
-    selected_status = st.sidebar.selectbox("Status Pembangunan", status_options, index=0)
+    # Status filter removed (not in final_dashboard_prepared.csv)
+    selected_status = "Semua Status"
 
     # 3. Custom Navigation Tabs (Placed strictly below Status Pembangunan)
     st.sidebar.markdown("<div style='height: 8px;'></div>", unsafe_allow_html=True)
@@ -58,6 +57,7 @@ def render_sidebar_filters(df: pd.DataFrame, default_year: int = 2014) -> dict:
     st.sidebar.page_link("pages/3_Geospatial_Explorer.py", label="3. Geospatial Explorer", icon="🗺️")
     st.sidebar.page_link("pages/4_Correlation_and_Determinants.py", label="4. Correlation & Determinants", icon="🔬")
     st.sidebar.page_link("pages/5_Data_Audit_and_Methodology.py", label="5. Data Audit & Methodology", icon="📋")
+    st.sidebar.page_link("pages/6_What_If_Simulation.py", label="6. What-If Simulation", icon="🤖")
 
     # Default countries selection
     all_countries = sorted(df['Country'].unique())
@@ -72,7 +72,7 @@ def render_sidebar_filters(df: pd.DataFrame, default_year: int = 2014) -> dict:
         <div style="font-size: 0.74rem; color: #64748b; line-height: 1.4;">
             <b>Capstone Kelompok 7</b><br>
             Sistem Informasi — ITK 2026<br>
-            Cakupan: 193 Negara (2000–2015)
+            Cakupan: 2000–2025 (5.018 Baris)
         </div>
         """,
         unsafe_allow_html=True

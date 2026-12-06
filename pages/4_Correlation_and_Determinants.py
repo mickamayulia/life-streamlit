@@ -105,7 +105,7 @@ with tab_scatter:
 
     s_col1, s_col2, s_col3 = st.columns(3)
     with s_col1:
-        det_options = [c for c in list(INDICATOR_METADATA.keys()) if c != 'Life_expectancy']
+        det_options = [c for c in list(INDICATOR_METADATA.keys()) if c != 'Life_expectancy' and c in df.columns]
         selected_x = st.selectbox(
             "Pilih Variabel Independen (Sumbu X):",
             options=det_options,
@@ -115,8 +115,8 @@ with tab_scatter:
     with s_col2:
         color_by = st.selectbox(
             "Warnai Titik Berdasarkan:",
-            options=["Status", "Tahun", "Region"],
-            format_func=lambda x: "Status Pembangunan (Maju / Berkembang)" if x == "Status" else ("Tahun Observasi" if x == "Tahun" else "Satu Warna"),
+            options=["Tahun", "Satu Warna"],
+            format_func=lambda x: "Tahun Observasi" if x == "Tahun" else "Satu Warna",
             index=0
         )
     with s_col3:
@@ -132,7 +132,7 @@ with tab_scatter:
         scatter_data,
         x=selected_x,
         y="Life_expectancy",
-        color="Status" if color_by == "Status" else ("Year" if color_by == "Tahun" else None),
+        color="Year" if color_by == "Tahun" else None,
         color_discrete_map={"Developing": "#f59e0b", "Developed": "#10b981"},
         trendline="ols",
         log_x=apply_log,
