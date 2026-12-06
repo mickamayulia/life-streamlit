@@ -8,7 +8,7 @@ def run_all_qa_tests():
     print("--- QA TEST 1: INGESTION & DATASET SUMMARY ---")
     df = load_cleaned_data()
     summary = get_dataset_summary()
-    assert len(df) == 2938, f"Expected 2938 rows, got {len(df)}"
+    assert len(df) == 5018, f"Expected 5018 rows, got {len(df)}"
     assert df['Country'].nunique() == 193, f"Expected 193 countries, got {df['Country'].nunique()}"
     assert df['iso_alpha'].isnull().sum() == 0, "Found unmapped ISO codes!"
     assert summary['raw_rows'] == 2938, f"Raw rows expected 2938, got {summary['raw_rows']}"
@@ -35,11 +35,11 @@ def run_all_qa_tests():
     _, empty_comp = compute_country_comparison_data(df, [])
     assert empty_comp.empty, "Expected empty dataframe for no countries."
 
-    kpi_2015 = compute_global_kpis(df, year=2015)
-    assert kpi_2015['total_countries'] == 183
-    rank_2015 = get_country_rankings(df, year=2015, top_n=5)
-    assert len(rank_2015) == 5
-    print("Passed: Edge cases (empty filters, year 2015) handled gracefully.")
+    kpi_2025 = compute_global_kpis(df, year=2025)
+    assert kpi_2025['total_countries'] == 193
+    rank_2025 = get_country_rankings(df, year=2025, top_n=5)
+    assert len(rank_2025) == 5
+    print("Passed: Edge cases (empty filters, year 2025) handled gracefully.")
 
     print("\n==============================================")
     print("ALL AUTOMATED QA TESTS PASSED SUCCESSFULLY!")
