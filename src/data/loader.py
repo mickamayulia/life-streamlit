@@ -14,8 +14,6 @@ from src.utils.geo_mapping import COUNTRY_TO_ISO3
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 PREPARED_DATA_PATH = BASE_DIR / "excel" / "final_dashboard_prepared.csv"
 RAW_DATA_PATH = BASE_DIR / "excel" / "Life Expectancy Data.csv"
-CLEANED_DATA_PATH = BASE_DIR / "excel" / "life_expectancy_cleaned_dataset.xlsx"
-IMPUTED_DATA_PATH = BASE_DIR / "excel" / "life_expectancy_imputed_dataset.xlsx"
 
 # Standard Column Names (clean snake_case)
 STANDARD_COLUMNS = [
@@ -26,50 +24,30 @@ STANDARD_COLUMNS = [
     'thinness_5-9_years', 'Income_composition_of_resources', 'Schooling'
 ]
 
-# Standard Numeric Indicators
+# Standard Numeric Indicators (aligned with final_dashboard_prepared.csv)
 NUMERIC_INDICATORS = [
     'Life_expectancy',
     'Adult_Mortality',
     'infant_deaths',
-    'Alcohol',
-    'percentage_expenditure',
-    'Hepatitis_B',
-    'Measles',
-    'BMI',
-    'under-five_deaths',
-    'Polio',
-    'Total_expenditure',
-    'Diphtheria',
     'HIV/AIDS',
+    'Diphtheria',
     'GDP',
-    'Population',
-    'thinness__1-19_years',
-    'thinness_5-9_years',
     'Income_composition_of_resources',
-    'Schooling'
+    'Schooling',
+    'health_spend_per_capita_usd',
+    'sanitation_pct'
 ]
 
 INDICATOR_METADATA = {
     'Life_expectancy': {'label': 'Life Expectancy', 'unit': 'Years', 'category': 'Target'},
     'Adult_Mortality': {'label': 'Adult Mortality Rate', 'unit': 'per 1000 pop', 'category': 'Health'},
-    'infant_deaths': {'label': 'Infant Deaths', 'unit': 'per 1000 pop', 'category': 'Health'},
-    'under-five_deaths': {'label': 'Under-Five Deaths', 'unit': 'per 1000 pop', 'category': 'Health'},
+    'infant_deaths': {'label': 'Infant Mortality', 'unit': 'per 1000 live births', 'category': 'Health'},
     'HIV/AIDS': {'label': 'HIV/AIDS Deaths (0-4 yrs)', 'unit': 'per 1000 live births', 'category': 'Health'},
-    'BMI': {'label': 'Average Body Mass Index', 'unit': 'Index', 'category': 'Health'},
-    'thinness__1-19_years': {'label': 'Thinness 10-19 Years', 'unit': '%', 'category': 'Health'},
-    'thinness_5-9_years': {'label': 'Thinness 5-9 Years', 'unit': '%', 'category': 'Health'},
-    'Alcohol': {'label': 'Alcohol Consumption', 'unit': 'Litres of pure alcohol', 'category': 'Behavioral'},
-    'Hepatitis_B': {'label': 'Hepatitis B Immunization', 'unit': '% of 1-yr-olds', 'category': 'Immunization'},
-    'Polio': {'label': 'Polio Immunization', 'unit': '% of 1-yr-olds', 'category': 'Immunization'},
     'Diphtheria': {'label': 'DTP3 Immunization', 'unit': '% of 1-yr-olds', 'category': 'Immunization'},
-    'Measles': {'label': 'Reported Measles Cases', 'unit': 'Reported cases', 'category': 'Epidemiology'},
     'GDP': {'label': 'GDP per Capita', 'unit': 'USD', 'category': 'Economic'},
-    'percentage_expenditure': {'label': 'Expenditure on Health % GDP', 'unit': '% of GDP per cap', 'category': 'Economic'},
-    'Total_expenditure': {'label': 'Govt Health Expenditure % Total', 'unit': '% of total govt budget', 'category': 'Economic'},
-    'Population': {'label': 'Total Population', 'unit': 'Persons', 'category': 'Demographic'},
+    'health_spend_per_capita_usd': {'label': 'Health Spend per Capita', 'unit': 'USD', 'category': 'Economic'},
     'Income_composition_of_resources': {'label': 'Income Composition of Resources (HDI)', 'unit': 'Index 0 to 1', 'category': 'Socioeconomic'},
     'Schooling': {'label': 'Years of Schooling', 'unit': 'Years', 'category': 'Education'},
-    'health_spend_per_capita_usd': {'label': 'Health Spend per Capita', 'unit': 'USD', 'category': 'Economic'},
     'sanitation_pct': {'label': 'Basic Sanitation Access', 'unit': '%', 'category': 'Health'}
 }
 
@@ -122,15 +100,11 @@ def load_cleaned_data() -> pd.DataFrame:
         if 'Status' not in df.columns:
             df['Status'] = 'Global'
         df = impute_raw_data(df)
-    elif IMPUTED_DATA_PATH.exists():
-        df = pd.read_excel(IMPUTED_DATA_PATH)
     elif RAW_DATA_PATH.exists():
         df_raw = load_raw_data()
         df = impute_raw_data(df_raw)
-    elif CLEANED_DATA_PATH.exists():
-        df = pd.read_excel(CLEANED_DATA_PATH)
     else:
-        raise FileNotFoundError(f"No life expectancy dataset found in: {BASE_DIR / 'excel'}")
+        raise FileNotFoundError(f"Dataset not found at: {PREPARED_DATA_PATH}")
 
     # Ensure Country and Year types
     df['Country'] = df['Country'].astype(str).str.strip()
